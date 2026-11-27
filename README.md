@@ -19,4 +19,6 @@ Run tests
 ```
 
 ## Usage of AI:
-- help wth finding a libraries
+- help wth finding libraries and their use cases
+- code review
+- boilerplate code (getters/setters/basic cosntructors etc)

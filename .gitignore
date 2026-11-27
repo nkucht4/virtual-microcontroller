@@ -1,6 +1,9 @@
 # Prerequisites
 *.d
 
+.clang-format
+.clang-tidy
+
 # Compiled Object files
 *.slo
 *.lo

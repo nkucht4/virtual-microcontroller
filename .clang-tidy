@@ -1,0 +1,51 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  google-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -google-runtime-int,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'
+FormatStyle: file
+SystemHeaders: false
+ExtraArgs:
+  - '-std=c++20'
+
+CheckOptions:
+  - key: readability-function-size.LineThreshold
+    value: '80'
+
+  - key: readability-function-size.StatementThreshold
+    value: '30'
+
+  - key: readability-function-size.BranchThreshold
+    value: '10'
+
+  - key: readability-function-size.ParameterThreshold
+    value: '6'
+
+  - key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor
+    value: 'true'
+
+  - key: modernize-use-nullptr.NullMacros
+    value: 'NULL'
