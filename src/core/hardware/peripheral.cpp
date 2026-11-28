@@ -6,12 +6,12 @@
 namespace Hardware {
     namespace {
         Word field_mask(const Field& field) {
-            if (field.width == 0 || field.position >= kRegiterWidth ||
-                field.width > kRegiterWidth - field.position) {
+            if (field.width == 0 || field.position >= kRegisterWidth ||
+                field.width > kRegisterWidth - field.position) {
                 return 0;
             }
 
-            const Word value_mask = field.width == kRegiterWidth
+            const Word value_mask = field.width == kRegisterWidth
                     ? ~Word{0}
                     : (Word{1} << field.width) - 1;
             return value_mask << field.position;
