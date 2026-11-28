@@ -31,8 +31,8 @@ public:
     };
 
     enum class Mode {
-        INPUT,
-        OUTPUT
+        INPUT = 0b00,
+        OUTPUT = 0b01
     };
 
     enum class Level : uint8_t {

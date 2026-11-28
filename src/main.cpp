@@ -1,6 +1,6 @@
-void print_hello_world();
+#include "ui/ui.hpp"
 
 int main() {
-    print_hello_world();
+    run_ui();
     return 0;
 }

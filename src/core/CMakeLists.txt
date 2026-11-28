@@ -1,2 +1,3 @@
 add_subdirectory(hardware)
 add_subdirectory(controllers)
+add_subdirectory(parser)

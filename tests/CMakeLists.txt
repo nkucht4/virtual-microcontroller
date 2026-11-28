@@ -7,6 +7,7 @@ file(GLOB TEST_SOURCES CONFIGURE_DEPENDS
 add_executable(vmcu_tests ${TEST_SOURCES})
 
 target_link_libraries(vmcu_tests PRIVATE
+    vmcu_parser
     vmcu_controllers
     Catch2::Catch2WithMain
 )

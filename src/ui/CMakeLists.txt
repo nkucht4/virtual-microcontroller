@@ -12,6 +12,7 @@ target_link_libraries(vmcu_ui
     PUBLIC
         vmcu_controllers
     PRIVATE
+        vmcu_parser
         ftxui::screen
         ftxui::dom
         ftxui::component

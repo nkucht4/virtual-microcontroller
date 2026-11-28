@@ -13,6 +13,20 @@ Run
 ./build/vmcu
 ```
 
+The terminal UI shows GPIOA pin levels, register values, write history, and a
+command console. Use `F1` for help, `Ctrl+L` to clear the console, and `Ctrl+C`
+to quit. The console accepts:
+
+```
+write gpio <pin> mode <input|output>
+read gpio <pin> mode
+write gpio <pin> <low|high>
+read gpio <pin>
+help
+```
+
+The trace records pin levels after each GPIO register write.
+
 Run tests
 ```
 ./build/vmcu_tests
