@@ -83,4 +83,5 @@ The project also includes:
 - UI
 - Unit tests
 - debugging the core
+- boilerplate code
 - finding libraries suitable for the project matching assignement criteria
