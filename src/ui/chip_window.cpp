@@ -32,6 +32,8 @@ ftxui::Element render_chip_body(const vmcu::controllers::GpioSnapshot& snapshot)
 
     constexpr std::array<std::string_view, Hardware::GPIO::kPinCount / 2>
         kChipLabels{"          ", "  VMCU    ", "  F4-sim  ", "          "};
+    constexpr int kPinColumnWidth = 6;
+    constexpr int kChipColumnWidth = 12;
     constexpr std::string_view kChipTop = "┌──────────┐";
     constexpr std::string_view kChipBottom = "└──────────┘";
 
@@ -41,12 +43,12 @@ ftxui::Element render_chip_body(const vmcu::controllers::GpioSnapshot& snapshot)
         left_pins.push_back(pin_label(
             static_cast<uint8_t>(pin),
             snapshot.levels[static_cast<std::size_t>(pin)],
-            true));
+            true) | size(WIDTH, EQUAL, kPinColumnWidth));
         right_pins.push_back(pin_label(
             static_cast<uint8_t>(pin + Hardware::GPIO::kPinCount / 2),
             snapshot.levels[static_cast<std::size_t>(
                 pin + Hardware::GPIO::kPinCount / 2)],
-            false));
+            false) | size(WIDTH, EQUAL, kPinColumnWidth));
     }
 
     std::vector<Element> rows{
@@ -57,7 +59,8 @@ ftxui::Element render_chip_body(const vmcu::controllers::GpioSnapshot& snapshot)
         rows.push_back(hbox({
             left_pins[row],
             text("┤" + std::string{kChipLabels[row]} + "├") |
-                color(Color::RGB(255, 75, 220)),
+                color(Color::RGB(255, 75, 220)) |
+                size(WIDTH, EQUAL, kChipColumnWidth),
             right_pins[row],
         }));
     }

@@ -71,7 +71,7 @@ void run_ui() {
             upper | flex,
             lower | flex,
             separator() | color(Color::RGB(40, 100, 120)),
-            text("[F1] help  [Ctrl+L] clear log  [Ctrl+C] quit") |
+            text("[Ctrl+G] help  [Ctrl+L] clear log  [Ctrl+C] quit") |
                 color(Color::RGB(135, 175, 195)),
         }) | bgcolor(Color::Black);
     });

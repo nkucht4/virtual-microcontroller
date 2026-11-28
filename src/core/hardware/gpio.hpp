@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 
 namespace Hardware {
 
@@ -41,9 +42,11 @@ public:
     };
 
     void set_mode(uint8_t pin, Mode  mode);
+    void set_modes(std::span<const uint8_t> pins, Mode mode);
     Mode get_mode(uint8_t pin) const;
 
     void write_pin(uint8_t pin, Level level);
+    void write_pins(std::span<const uint8_t> pins, Level level);
     void set_input_level(uint8_t pin, Level level);
     Level read_pin(uint8_t pin) const;
 private:

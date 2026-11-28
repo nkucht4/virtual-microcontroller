@@ -28,7 +28,7 @@ ftxui::Component ConsoleWindow::component() {
             entries_.clear();
             return true;
         }
-        if (event == ftxui::Event::F1) {
+        if (event == ftxui::Event::CtrlG) {
             command_ = "help";
             execute_command();
             return true;

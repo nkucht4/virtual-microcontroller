@@ -3,6 +3,7 @@
 #include <charconv>
 #include <cctype>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace Commands {
@@ -47,12 +48,32 @@ std::expected<uint8_t, std::string> parse_pin(std::string_view token) {
     return static_cast<uint8_t>(pin);
 }
 
+std::expected<std::vector<uint8_t>, std::string> parse_pins(
+    const std::vector<std::string_view>& tokens,
+    std::size_t begin,
+    std::size_t end) {
+    if (begin == end) {
+        return std::unexpected(std::string{"At least one GPIO pin is required"});
+    }
+
+    std::vector<uint8_t> pins;
+    pins.reserve(end - begin);
+    for (std::size_t index = begin; index < end; ++index) {
+        auto pin = parse_pin(tokens[index]);
+        if (!pin) {
+            return std::unexpected(pin.error());
+        }
+        pins.push_back(*pin);
+    }
+    return pins;
+}
+
 std::unexpected<std::string> invalid_syntax() {
     return std::unexpected(
         std::string{"Invalid command syntax. Type 'help' for available commands."});
 }
 
-} 
+} // namespace
 
 std::expected<Command, std::string> parse(std::string_view input) {
     const auto tokens = tokenize(input);
@@ -61,7 +82,7 @@ std::expected<Command, std::string> parse(std::string_view input) {
     }
     if (tokens.empty()) {
         return invalid_syntax();
-    }
+    } // namespace Commands
 
     const bool is_write = tokens[0] == "write";
     const bool is_read = tokens[0] == "read";
@@ -69,37 +90,45 @@ std::expected<Command, std::string> parse(std::string_view input) {
         return invalid_syntax();
     }
 
-    auto pin_result = parse_pin(tokens[2]);
-    if (!pin_result) {
-        return std::unexpected(pin_result.error());
-    }
-    const uint8_t pin = *pin_result;
-
-    if (is_read && tokens.size() == 4 && tokens[3] == "mode") {
-        return Command{ReadGpioMode{pin}};
-    }
-    if (is_read && tokens.size() == 3) {
-        return Command{ReadGpioLevel{pin}};
-    }
-    if (is_write && tokens.size() == 5 && tokens[3] == "mode") {
-        if (tokens[4] == "input") {
-            return Command{WriteGpioMode{pin, Hardware::GPIO::Mode::INPUT}};
+    if (is_read) {
+        const bool read_mode = tokens.back() == "mode";
+        const std::size_t pin_end = read_mode ? tokens.size() - 1 : tokens.size();
+        auto pins = parse_pins(tokens, 2, pin_end);
+        if (!pins) {
+            return std::unexpected(pins.error());
         }
-        if (tokens[4] == "output") {
-            return Command{WriteGpioMode{pin, Hardware::GPIO::Mode::OUTPUT}};
+        return read_mode
+            ? Command{ReadGpioMode{std::move(*pins)}}
+            : Command{ReadGpioLevel{std::move(*pins)}};
+    }
+
+    if (tokens.size() >= 4 && tokens[tokens.size() - 2] == "mode") {
+        auto pins = parse_pins(tokens, 2, tokens.size() - 2);
+        if (!pins) {
+            return std::unexpected(pins.error());
+        }
+        if (tokens.back() == "input") {
+            return Command{WriteGpioMode{
+                std::move(*pins), Hardware::GPIO::Mode::INPUT}};
+        }
+        if (tokens.back() == "output") {
+            return Command{WriteGpioMode{
+                std::move(*pins), Hardware::GPIO::Mode::OUTPUT}};
         }
         return invalid_syntax();
     }
-    if (is_write && tokens.size() == 4) {
-        if (tokens[3] == "low") {
-            return Command{WriteGpioLevel{pin, Hardware::GPIO::Level::Low}};
+    if (tokens.size() >= 4 && (tokens.back() == "low" || tokens.back() == "high")) {
+        auto pins = parse_pins(tokens, 2, tokens.size() - 1);
+        if (!pins) {
+            return std::unexpected(pins.error());
         }
-        if (tokens[3] == "high") {
-            return Command{WriteGpioLevel{pin, Hardware::GPIO::Level::High}};
-        }
+        const auto level = tokens.back() == "low"
+            ? Hardware::GPIO::Level::Low
+            : Hardware::GPIO::Level::High;
+        return Command{WriteGpioLevel{std::move(*pins), level}};
     }
 
     return invalid_syntax();
 }
 
-} 
+}

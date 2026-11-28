@@ -47,11 +47,26 @@ namespace Hardware {
     }
 
     void GPIO::set_mode(uint8_t pin, Mode mode) {
-        check_pin(pin);
+        const std::array pins{pin};
+        set_modes(pins, mode);
+    }
+
+    void GPIO::set_modes(std::span<const uint8_t> pins, Mode mode) {
+        for (const uint8_t pin : pins) {
+            check_pin(pin);
+        }
+        if (pins.empty()) {
+            return;
+        }
 
         const Word offset = offset_of(RegisterType::MODER);
-        const Word mask = pin_mask(pin, 2);
-        const Word bits = (static_cast<Word>(mode) << (pin * 2)) & mask;
+        Word mask = 0;
+        Word bits = 0;
+        for (const uint8_t pin : pins) {
+            const Word current_pin_mask = pin_mask(pin, 2);
+            mask |= current_pin_mask;
+            bits |= (static_cast<Word>(mode) << (pin * 2)) & current_pin_mask;
+        }
 
         write(offset, (read(offset) & ~mask) | bits);
     }
@@ -67,17 +82,33 @@ namespace Hardware {
 
     // TO DO zamienić na expected
     void GPIO::write_pin(uint8_t pin, Level level) {
-        check_pin(pin);
+        const std::array pins{pin};
+        write_pins(pins, level);
+    }
 
-        if (get_mode(pin) != Mode::OUTPUT) {
+    void GPIO::write_pins(std::span<const uint8_t> pins, Level level) {
+        for (const uint8_t pin : pins) {
+            check_pin(pin);
+        }
+        if (pins.empty()) {
             return;
         }
 
-        const Word offset = offset_of(RegisterType::ODR);
-        const Word mask = pin_mask(pin, 1);
-        const Word bit = static_cast<Word>(level) << pin;
+        for (const uint8_t pin : pins) {
+            if (get_mode(pin) != Mode::OUTPUT) {
+                return;
+            }
+        }
 
-        write(offset, (read(offset) & ~mask) | bit);
+        const Word offset = offset_of(RegisterType::ODR);
+        Word mask = 0;
+        Word bits = 0;
+        for (const uint8_t pin : pins) {
+            mask |= pin_mask(pin, 1);
+            bits |= static_cast<Word>(level) << pin;
+        }
+
+        write(offset, (read(offset) & ~mask) | bits);
     }
 
     void GPIO::set_input_level(uint8_t pin, Level level) {

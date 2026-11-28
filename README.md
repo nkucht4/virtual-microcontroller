@@ -14,8 +14,8 @@ Run
 ```
 
 The terminal UI shows GPIOA pin levels, register values, write history, and a
-command console. Use `F1` for help, `Ctrl+L` to clear the console, and `Ctrl+C`
-to quit. The console accepts:
+command console. Use `Ctrl+G` for help, `Ctrl+L` to clear the console, and
+`Ctrl+C` to quit. The console accepts:
 
 ```
 write gpio <pin> mode <input|output>

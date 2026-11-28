@@ -1,19 +1,43 @@
 #include "command.hpp"
 
+#include <expected>
 #include <type_traits>
 
 namespace Commands {
 namespace {
 
-bool valid_pin(uint8_t pin) {
-    return pin < Hardware::GPIO::kPinCount;
-}
-
 std::string invalid_pin_message(uint8_t pin) {
     return "GPIO pin " + std::to_string(pin) + " is out of range (0-7)";
 }
 
-} 
+std::expected<void, std::string> validate_pins(const std::vector<uint8_t>& pins) {
+    if (pins.empty()) {
+        return std::unexpected(std::string{"At least one GPIO pin is required"});
+    }
+    for (const uint8_t pin : pins) {
+        if (pin >= Hardware::GPIO::kPinCount) {
+            return std::unexpected(invalid_pin_message(pin));
+        }
+    }
+    return {};
+}
+
+template <typename ReadPin>
+std::string read_pins(const std::vector<uint8_t>& pins, ReadPin read_pin) {
+    std::string result;
+    for (std::size_t index = 0; index < pins.size(); ++index) {
+        if (index != 0) {
+            result += ", ";
+        }
+        if (pins.size() > 1) {
+            result += std::to_string(pins[index]) + ": ";
+        }
+        result += read_pin(pins[index]);
+    }
+    return result;
+}
+
+} // namespace
 
 Result execute(const Command& command, Hardware::GPIO& gpio) {
     return std::visit(
@@ -21,36 +45,46 @@ Result execute(const Command& command, Hardware::GPIO& gpio) {
             using Operation = std::decay_t<decltype(operation)>;
 
             if constexpr (std::is_same_v<Operation, WriteGpioMode>) {
-                if (!valid_pin(operation.pin)) {
-                    return std::unexpected(invalid_pin_message(operation.pin));
+                auto validation = validate_pins(operation.pins);
+                if (!validation) {
+                    return std::unexpected(validation.error());
                 }
-                gpio.set_mode(operation.pin, operation.mode);
+                gpio.set_modes(operation.pins, operation.mode);
                 return std::string{"OK"};
             } else if constexpr (std::is_same_v<Operation, ReadGpioMode>) {
-                if (!valid_pin(operation.pin)) {
-                    return std::unexpected(invalid_pin_message(operation.pin));
+                auto validation = validate_pins(operation.pins);
+                if (!validation) {
+                    return std::unexpected(validation.error());
                 }
-                return gpio.get_mode(operation.pin) == Hardware::GPIO::Mode::INPUT
-                    ? std::string{"INPUT"}
-                    : std::string{"OUTPUT"};
+                return read_pins(operation.pins, [&gpio](uint8_t pin) {
+                    return gpio.get_mode(pin) == Hardware::GPIO::Mode::INPUT
+                        ? std::string{"INPUT"}
+                        : std::string{"OUTPUT"};
+                });
             } else if constexpr (std::is_same_v<Operation, WriteGpioLevel>) {
-                if (!valid_pin(operation.pin)) {
-                    return std::unexpected(invalid_pin_message(operation.pin));
+                auto validation = validate_pins(operation.pins);
+                if (!validation) {
+                    return std::unexpected(validation.error());
                 }
-                if (gpio.get_mode(operation.pin) != Hardware::GPIO::Mode::OUTPUT) {
-                    return std::unexpected(
-                        "Cannot write GPIO pin " + std::to_string(operation.pin) +
-                        " while it is configured as input");
-                }
-                gpio.write_pin(operation.pin, operation.level);
+                for (const uint8_t pin : operation.pins) {
+                    if (gpio.get_mode(pin) != Hardware::GPIO::Mode::OUTPUT) {
+                        return std::unexpected(
+                            "Cannot write GPIO pin " + std::to_string(pin) +
+                            " while it is configured as input");
+                    }
+                } // namespace Commands
+                gpio.write_pins(operation.pins, operation.level);
                 return std::string{"OK"};
             } else if constexpr (std::is_same_v<Operation, ReadGpioLevel>) {
-                if (!valid_pin(operation.pin)) {
-                    return std::unexpected(invalid_pin_message(operation.pin));
+                auto validation = validate_pins(operation.pins);
+                if (!validation) {
+                    return std::unexpected(validation.error());
                 }
-                return gpio.read_pin(operation.pin) == Hardware::GPIO::Level::Low
-                    ? std::string{"LOW"}
-                    : std::string{"HIGH"};
+                return read_pins(operation.pins, [&gpio](uint8_t pin) {
+                    return gpio.read_pin(pin) == Hardware::GPIO::Level::Low
+                        ? std::string{"LOW"}
+                        : std::string{"HIGH"};
+                });
             } else {
                 return std::string{kHelpText};
             }

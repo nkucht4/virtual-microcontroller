@@ -7,25 +7,26 @@
 #include <string>
 #include <string_view>
 #include <variant>
+#include <vector>
 
 namespace Commands {
 
 struct WriteGpioMode {
-    uint8_t pin;
+    std::vector<uint8_t> pins;
     Hardware::GPIO::Mode mode;
 };
 
 struct ReadGpioMode {
-    uint8_t pin;
+    std::vector<uint8_t> pins;
 };
 
 struct WriteGpioLevel {
-    uint8_t pin;
+    std::vector<uint8_t> pins;
     Hardware::GPIO::Level level;
 };
 
 struct ReadGpioLevel {
-    uint8_t pin;
+    std::vector<uint8_t> pins;
 };
 
 struct Help {};
@@ -40,10 +41,10 @@ using Command = std::variant<
 using Result = std::expected<std::string, std::string>;
 
 inline constexpr std::string_view kHelpText =
-    "write gpio <pin> mode <input|output>\n"
-    "read gpio <pin> mode\n"
-    "write gpio <pin> <low|high>\n"
-    "read gpio <pin>\n"
+    "write gpio <pin> [<pin> ...] mode <input|output>\n"
+    "read gpio <pin> [<pin> ...] mode\n"
+    "write gpio <pin> [<pin> ...] <low|high>\n"
+    "read gpio <pin> [<pin> ...]\n"
     "help";
 
 Result execute(const Command& command, Hardware::GPIO& gpio);
